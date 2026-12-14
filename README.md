@@ -2,6 +2,8 @@
 
 Gestor personal de **tareas**, **hábitos** y **recordatorios**. Hecho con HTML, CSS y JavaScript vanilla (módulos ES), sin frameworks. Funciona en el navegador y guarda todo en `localStorage`: sin servidor, sin cuentas y sin enviar datos a ningún sitio.
 
+> 🌐 **Pruébala en línea:** https://saaapv.github.io/nexus-task/
+>
 > **Versión 1.0.0.** Funciona sin conexión y sin servidor propio. Calidad verificada en [docs/QA.md](docs/QA.md) (Lighthouse 100 en escritorio, 0 incidencias de accesibilidad, recorrido completo de punta a punta). Cambios por versión en [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Capturas
@@ -102,6 +104,7 @@ python -m http.server 8000 -d dist     # http://localhost:8000
 `dist/` es una carpeta estática autocontenida: se puede copiar a otro equipo o publicar en un hosting estático, y funciona sin internet.
 - **En la raíz de un dominio** (p. ej. Netlify): `npm run build` tal cual.
 - **En una subcarpeta** (p. ej. GitHub Pages de un proyecto, `usuario.github.io/nexus-tasks/`): compila con rutas relativas usando `npm run build -- --base=./`.
+- **GitHub Pages automático:** `.github/workflows/deploy.yml` compila y publica en cada `push` a `main`. Solo hay que activarlo una vez en *Settings → Pages → Source: GitHub Actions*.
 
 ### Opción C: sin Node (Python o Live Server)
 
