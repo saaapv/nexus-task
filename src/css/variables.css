@@ -1,0 +1,258 @@
+/* ==========================================================================
+ * variables.css
+ * --------------------------------------------------------------------------
+ * Propósito: Design tokens globales. Toda decisión visual sale de aquí.
+ *
+ * Tema: oscuro por defecto (:root y html.dark). html.light sobrescribe
+ * solo los tokens de color y sombra; el resto es común a ambos temas.
+ *
+ * Índice:
+ *   1. Tipografía
+ *   2. Espaciado (escala 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64)
+ *   3. Radios
+ *   4. Layout
+ *   5. Z-index
+ *   6. Movimiento (transiciones)
+ *   7. Colores · tema oscuro
+ *   8. Colores · tema claro
+ * ========================================================================== */
+
+:root {
+  /* ---------- 1. Tipografía ---------- */
+  --font-display: "Space Grotesk", "Segoe UI Variable Display", system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
+
+  --text-2xs: 0.6875rem;  /* 11px */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-md: 1rem;        /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.375rem;    /* 22px */
+  --text-2xl: 1.75rem;    /* 28px */
+  --text-3xl: 2.25rem;    /* 36px */
+  --text-4xl: 3rem;       /* 48px */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
+  --leading-normal: 1.55;
+
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.08em;
+
+  /* ---------- 2. Espaciado ---------- */
+  --space-0: 0;
+  --space-1: 0.25rem;  /*  4px */
+  --space-2: 0.5rem;   /*  8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+
+  /* ---------- 3. Radios ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* ---------- 4. Layout ---------- */
+  --sidebar-width: 264px;
+  --sidebar-width-collapsed: 76px;
+  --topbar-height: 72px;
+  --bottom-nav-height: 64px;
+  --content-max: 1200px;
+  --control-height: 40px;
+  --control-height-sm: 32px;
+
+  /* ---------- 5. Z-index ---------- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-sidebar: 200;
+  --z-dropdown: 300;
+  --z-overlay: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+  --z-tooltip: 700;
+
+  /* ---------- 6. Movimiento ---------- */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
+  --duration-slower: 700ms;
+
+  --transition-colors: color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    fill var(--duration-fast) var(--ease-standard);
+  --transition-transform: transform var(--duration-base) var(--ease-out);
+  --transition-shadow: box-shadow var(--duration-base) var(--ease-standard);
+  --transition-opacity: opacity var(--duration-base) var(--ease-standard);
+}
+
+/* ---------- 7. Colores · tema oscuro (por defecto) ---------- */
+:root,
+html.dark {
+  /* Superficies (de más profunda a más elevada) */
+  --color-bg: #08090e;
+  --color-bg-elevated: #0d0f16;
+  --color-surface: #12151e;
+  --color-surface-2: #181c27;
+  --color-surface-3: #212634;
+  --color-overlay: rgb(4 5 9 / 0.7);
+
+  /* Bordes */
+  --color-border: #1f2431;
+  --color-border-strong: #2d3446;
+  --color-border-focus: var(--color-primary);
+
+  /* Texto */
+  --color-text: #eceef5;
+  --color-text-muted: #9198ab;
+  --color-text-subtle: #8a91a4; /* ≥ 4,5:1 sobre todas las superficies (AA) */
+  --color-text-inverse: #0b0d12;
+  --color-text-on-primary: #ffffff;
+
+  /* Marca */
+  --color-primary: #7c6cff;
+  --color-primary-hover: #9083ff;
+  --color-primary-active: #6a59f5;
+  --color-primary-soft: rgb(124 108 255 / 0.14);
+  --color-primary-ring: rgb(124 108 255 / 0.45);
+  --color-secondary: #22d3ee;
+  --color-secondary-soft: rgb(34 211 238 / 0.14);
+  --color-accent: #f472b6;
+
+  /* Estados */
+  --color-success: #34d399;
+  --color-success-soft: rgb(52 211 153 / 0.14);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgb(251 191 36 / 0.14);
+  --color-danger: #f87171;
+  --color-danger-hover: #fb8a8a;
+  --color-danger-soft: rgb(248 113 113 / 0.14);
+  --color-info: #60a5fa;
+  --color-info-soft: rgb(96 165 250 / 0.14);
+
+  /* Tintas para TEXTO sobre superficies y fondos suaves (≥ 4,5:1, WCAG AA).
+     Los colores base de arriba se usan para rellenos, bordes e iconos. */
+  --color-primary-text: #a99fff;
+  --color-success-text: #34d399;
+  --color-warning-text: #fbbf24;
+  --color-danger-text: #fc9494;
+  --color-info-text: #7db5fb;
+  --color-secondary-text: #22d3ee;
+  --color-primary-solid: #6655f0;       /* fondo de botón primario: blanco encima 5,1:1 */
+  --color-primary-solid-hover: #5a48e8;
+  --chip-ink: 75%;
+  --color-focus: #b4abff;  /* anillo de foco: ≥ 3:1 sobre todas las superficies */
+
+  /* Gradientes */
+  --gradient-brand: linear-gradient(135deg, #7c6cff 0%, #22d3ee 100%);
+  --hero-base: #2a1f6b;
+  --gradient-hero: linear-gradient(120deg, #2a1f6b, #1d3a7a, #0e4f63, #3b1d5e, #2a1f6b);
+  --gradient-page:
+    radial-gradient(55% 45% at 0% 0%, rgb(124 108 255 / 0.16), transparent 70%),
+    radial-gradient(45% 40% at 100% 0%, rgb(34 211 238 / 0.09), transparent 70%);
+  --gradient-shimmer: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.05), transparent);
+
+  /* Sombras */
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 2px 6px -1px rgb(0 0 0 / 0.45);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.3);
+  --shadow-xl: 0 32px 80px -16px rgb(0 0 0 / 0.75);
+  --shadow-glow: 0 0 0 1px rgb(124 108 255 / 0.35), 0 10px 32px -10px rgb(124 108 255 / 0.6);
+  --shadow-focus: 0 0 0 3px var(--color-primary-ring);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.04);
+
+  /* Scrollbar */
+  --scrollbar-thumb: #2d3446;
+  --scrollbar-thumb-hover: #3d4659;
+
+  color-scheme: dark;
+}
+
+/* ---------- 8. Colores · tema claro ---------- */
+html.light {
+  --color-bg: #f4f5f9;
+  --color-bg-elevated: #fbfbfd;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f3f8;
+  --color-surface-3: #e8eaf1;
+  --color-overlay: rgb(17 20 32 / 0.4);
+
+  --color-border: #e4e7ef;
+  --color-border-strong: #cfd4e0;
+
+  --color-text: #12151f;
+  --color-text-muted: #596175;
+  --color-text-subtle: #646b7f; /* ≥ 4,5:1 sobre fondo y superficies (AA) */
+  --color-text-inverse: #ffffff;
+
+  --color-primary: #5f4ff2;
+  --color-primary-hover: #5040e6;
+  --color-primary-active: #4535d6;
+  --color-primary-soft: rgb(95 79 242 / 0.1);
+  --color-primary-ring: rgb(95 79 242 / 0.32);
+  --color-secondary: #0891b2;
+  --color-secondary-soft: rgb(8 145 178 / 0.1);
+  --color-accent: #db2777;
+
+  --color-success: #059669;
+  --color-success-soft: rgb(5 150 105 / 0.1);
+  --color-warning: #c2770a;
+  --color-warning-soft: rgb(217 119 6 / 0.12);
+  --color-danger: #dc2626;
+  --color-danger-hover: #c81e1e;
+  --color-danger-soft: rgb(220 38 38 / 0.09);
+  --color-info: #2563eb;
+  --color-info-soft: rgb(37 99 235 / 0.09);
+
+  --color-primary-text: #4a3ad8;
+  --color-success-text: #03704f;
+  --color-warning-text: #8f5200;
+  --color-danger-text: #b91c1c;
+  --color-info-text: #1d4ed8;
+  --color-secondary-text: #0b6b85;
+  --color-primary-solid: #5f4ff2;
+  --color-primary-solid-hover: #5040e6;
+  --chip-ink: 45%;
+  --color-focus: #4a3ad8;
+
+  --hero-base: #6d5ff5;
+  --gradient-hero: linear-gradient(120deg, #6d5ff5, #4f7cf7, #1fb5d6, #a46cf0, #6d5ff5);
+  --gradient-page:
+    radial-gradient(55% 45% at 0% 0%, rgb(95 79 242 / 0.08), transparent 70%),
+    radial-gradient(45% 40% at 100% 0%, rgb(8 145 178 / 0.06), transparent 70%);
+  --gradient-shimmer: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-sm: 0 2px 6px -1px rgb(16 24 40 / 0.08);
+  --shadow-md: 0 8px 24px -10px rgb(16 24 40 / 0.16), 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-lg: 0 20px 48px -16px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.05);
+  --shadow-xl: 0 32px 80px -20px rgb(16 24 40 / 0.3);
+  --shadow-glow: 0 0 0 1px rgb(95 79 242 / 0.22), 0 10px 32px -12px rgb(95 79 242 / 0.45);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.8);
+
+  --scrollbar-thumb: #cdd2de;
+  --scrollbar-thumb-hover: #b4bacb;
+
+  color-scheme: light;
+}

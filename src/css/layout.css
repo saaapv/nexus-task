@@ -1,0 +1,432 @@
+/* ==========================================================================
+ * layout.css
+ * --------------------------------------------------------------------------
+ * Propósito: Estructura de la aplicación.
+ *
+ *   Desktop  (> 1200px)    sidebar completo (264px); se puede contraer a
+ *                          iconos (76px) y la preferencia se guarda.
+ *   Tablet   (768–1200px)  sidebar compacto de iconos; el botón ☰ lo abre
+ *                          completo ENCIMA del contenido (overlay).
+ *   Mobile   (< 768px)     sin sidebar visible: el botón ☰ del topbar lo
+ *                          abre como cajón lateral con fondo oscurecido.
+ *
+ * El modo lo decide JS (ui/layout.js) y lo expone en <html>:
+ *   data-layout="desktop|tablet|mobile"
+ *   .nav-rail   → sidebar compacto de iconos
+ *   .nav-open   → sidebar desplegado como overlay (tablet / mobile)
+ *
+ * El topbar es sticky en todos los tamaños.
+ * ========================================================================== */
+
+/* ---------- Shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sidebar);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  height: 100dvh;
+  padding: var(--space-5) var(--space-4);
+  background: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sidebar-toggle {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.sidebar-brand:hover {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: var(--shadow-glow);
+}
+
+.brand-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.brand-name strong {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-tight);
+}
+
+.brand-name small {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sidebar-label {
+  padding: 0 var(--space-3);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--topbar-height);
+  padding: var(--space-3) var(--space-6);
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar-title {
+  min-width: 0;
+  margin-right: auto;
+}
+
+.topbar-eyebrow {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.topbar-title h1 {
+  font-size: var(--text-xl);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---------- Área de vistas ---------- */
+.view-root {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.view-root > section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Grids de contenido */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-auto {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Visibilidad por breakpoint */
+.only-mobile { display: none !important; }
+
+/* Botón ☰ del topbar: solo en mobile (selector con .topbar para ganar a .btn) */
+.topbar .menu-btn { display: none; }
+
+/* El contenido siempre en la 2.ª columna: si el sidebar pasa a overlay
+   (position: fixed) el contenido no salta ni cambia de ancho. */
+.app-main { grid-column: 2; }
+
+/* Capa oscura detrás del sidebar desplegado */
+.nav-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-sidebar) + 1);
+  background: var(--color-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-base) var(--ease-standard), visibility 0s linear var(--duration-base);
+}
+
+/* ==========================================================================
+ * Sidebar compacto (rail): desktop contraído y tablet cerrado
+ * ========================================================================== */
+html.nav-rail .app {
+  grid-template-columns: var(--sidebar-width-collapsed) minmax(0, 1fr);
+}
+
+html.nav-rail .sidebar {
+  align-items: center;
+  padding: var(--space-5) var(--space-3);
+  overflow: visible; /* deja salir los tooltips */
+}
+
+html.nav-rail .sidebar .sidebar-head {
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+html.nav-rail .sidebar .sidebar-brand {
+  padding: 0;
+}
+
+/* Los textos se ocultan VISUALMENTE pero siguen dando nombre accesible
+   a cada enlace (los lectores de pantalla los leen). */
+html.nav-rail .sidebar .brand-name,
+html.nav-rail .sidebar .sidebar-label,
+html.nav-rail .sidebar .sidebar-item-label,
+html.nav-rail .sidebar .profile-info {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html.nav-rail .sidebar .sidebar-item .badge,
+html.nav-rail .sidebar kbd {
+  display: none;
+}
+
+html.nav-rail .sidebar .sidebar-section,
+html.nav-rail .sidebar .sidebar-footer {
+  align-items: center;
+  width: 100%;
+}
+
+html.nav-rail .sidebar .profile {
+  padding: 0;
+}
+
+html.nav-rail .sidebar .sidebar-item {
+  justify-content: center;
+  width: 48px;
+  padding: var(--space-3);
+}
+
+html.nav-rail .sidebar .sidebar-item::before {
+  left: calc(-1 * var(--space-3));
+}
+
+/* Fuera del modo compacto no hacen falta tooltips en el menú */
+html:not(.nav-rail) .sidebar .sidebar-item[data-tooltip]::after {
+  display: none;
+}
+
+/* ==========================================================================
+ * Tablet: 768px – 1200px
+ * ========================================================================== */
+@media (max-width: 1200px) {
+  .app {
+    grid-template-columns: var(--sidebar-width-collapsed) minmax(0, 1fr);
+  }
+
+  /* Desplegado: el sidebar completo flota sobre el contenido */
+  html.nav-open .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: calc(var(--z-sidebar) + 2);
+    width: var(--sidebar-width);
+    box-shadow: var(--shadow-xl);
+    background: var(--color-bg-elevated);
+  }
+
+  html.nav-open .nav-scrim {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topbar {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .view-root {
+    padding: var(--space-5);
+  }
+}
+
+/* ==========================================================================
+ * Mobile: < 768px → cajón lateral (drawer) + topbar compacto
+ * ========================================================================== */
+@media (max-width: 767.98px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: calc(var(--z-sidebar) + 2);
+    width: min(300px, 86vw);
+    height: 100dvh;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    background: var(--color-bg-elevated);
+    box-shadow: var(--shadow-xl);
+    transform: translate3d(-102%, 0, 0);
+    visibility: hidden;
+    transition: transform var(--duration-slow) var(--ease-out), visibility 0s linear var(--duration-slow);
+  }
+
+  html.nav-open .sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .app-main { grid-column: 1; }
+
+  /* Topbar compacto: ☰ + título + acciones de solo icono */
+  .topbar .menu-btn { display: inline-flex; }
+
+  .topbar .topbar-new {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .topbar {
+    min-height: 60px;
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .topbar-eyebrow {
+    display: none;
+  }
+
+  .topbar-title h1 {
+    font-size: var(--text-lg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    gap: var(--space-1);
+  }
+
+  .view-root {
+    padding: var(--space-4) var(--space-3) calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .only-mobile { display: inline-flex !important; }
+
+  /* Ocultar visualmente (el nombre accesible se conserva) */
+  .hide-mobile {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Sin animaciones si se pide reducir movimiento */
+html.reduce-motion .sidebar,
+html.reduce-motion .nav-scrim {
+  transition: none !important;
+}
+
+/* En pantallas táctiles no se muestran pistas de teclas */
+@media (hover: none) {
+  .sidebar kbd { display: none; }
+}

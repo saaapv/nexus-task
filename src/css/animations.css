@@ -1,0 +1,442 @@
+/* ==========================================================================
+ * animations.css
+ * --------------------------------------------------------------------------
+ * Propósito: Keyframes reutilizables y clases utilitarias de animación.
+ *
+ * Keyframes: fadeUp · fadeIn · scaleIn · pulse · glow · shimmer ·
+ *            gradientShift · float · pop
+ * Clases:    .animate-fade-up · .animate-fade-in · .animate-scale-in ·
+ *            .animate-pulse · .animate-glow · .stagger (hijos escalonados)
+ * ========================================================================== */
+
+/* ---------- Keyframes ---------- */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 24px -4px rgb(255 255 255 / 0.25), 0 0 0 0 rgb(255 255 255 / 0);
+  }
+  50% {
+    box-shadow: 0 0 48px 0 rgb(255 255 255 / 0.4), 0 0 0 10px rgb(255 255 255 / 0.04);
+  }
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-40px, 30px, 0) scale(1.15); }
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Clases utilitarias ---------- */
+
+.animate-fade-up  { animation: fadeUp var(--duration-slow) var(--ease-out) both; }
+.animate-fade-in  { animation: fadeIn var(--duration-base) var(--ease-standard) both; }
+.animate-scale-in { animation: scaleIn var(--duration-base) var(--ease-out) both; }
+.animate-pulse    { animation: pulse 2s var(--ease-in-out) infinite; }
+.animate-glow     { animation: glow 4s var(--ease-in-out) infinite; }
+
+/* Entrada escalonada: aplica fadeUp a cada hijo con retraso creciente */
+.stagger > * {
+  animation: fadeUp var(--duration-slow) var(--ease-out) both;
+}
+
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(n + 7) { animation-delay: 360ms; }
+
+/* ---------- Accesibilidad: movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Fase 4 ---------- */
+@keyframes flashRing {
+  0%   { box-shadow: 0 0 0 0 var(--color-primary-ring), var(--shadow-md); }
+  100% { box-shadow: 0 0 0 14px transparent, var(--shadow-xs); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+
+/* ---------- Fase 5 ---------- */
+@keyframes firePop {
+  0%   { transform: scale(1) rotate(0); }
+  35%  { transform: scale(1.45) rotate(-8deg); }
+  65%  { transform: scale(0.95) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* ---------- Fase 6 ---------- */
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-12deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+
+/* ==========================================================================
+ * ==========================================================================
+ *  FASE 7 · Movimiento
+ *  Regla de oro: solo se animan transform y opacity (capa del compositor),
+ *  salvo variables CSS registradas sobre elementos pequeños.
+ * ==========================================================================
+ * ========================================================================== */
+
+/* ---------- Propiedades registradas (permiten animar variables) ---------- */
+@property --value {
+  syntax: "<percentage>";
+  inherits: true; /* la heredan las pseudo-pistas del slider */
+  initial-value: 0%;
+}
+
+@property --ring {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ---------- Lenis (smooth scroll) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ---------- Fondo: malla animada + orbes + ruido ---------- */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+/* Malla: varios radiales sobre una capa sobredimensionada que solo se
+   traslada/rota/escala (compositor, sin repintar). */
+.app-bg .mesh {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(38% 42% at 22% 28%, rgb(124 108 255 / 0.20), transparent 70%),
+    radial-gradient(34% 40% at 78% 18%, rgb(34 211 238 / 0.13), transparent 70%),
+    radial-gradient(40% 44% at 70% 78%, rgb(244 114 182 / 0.10), transparent 70%),
+    radial-gradient(36% 40% at 20% 82%, rgb(52 211 153 / 0.07), transparent 70%);
+  will-change: transform;
+  animation: meshDrift 28s var(--ease-in-out) infinite alternate;
+}
+
+.app-bg .orb {
+  position: absolute;
+  width: 42vmax;
+  height: 42vmax;
+  border-radius: 50%;
+  /* Radial suave en vez de filter: blur (mucho más barato de componer). */
+  background: radial-gradient(circle at 50% 50%, var(--orb) 0%, transparent 66%);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.app-bg .orb-1 { --orb: rgb(124 108 255 / 0.35); top: -12vmax; left: -8vmax; animation: orbFloat1 22s var(--ease-in-out) infinite alternate; }
+.app-bg .orb-2 { --orb: rgb(34 211 238 / 0.22); top: 20vh; right: -14vmax; animation: orbFloat2 26s var(--ease-in-out) infinite alternate; }
+.app-bg .orb-3 { --orb: rgb(244 114 182 / 0.18); bottom: -18vmax; left: 30vw; animation: orbFloat3 30s var(--ease-in-out) infinite alternate; }
+
+/* Grano sutil (SVG feTurbulence): rompe el banding de los degradados.
+   Va DEBAJO de la malla (que es translúcida): así es una capa estática que
+   no hay que volver a mezclar en cada frame de la animación. */
+.app-bg .noise {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+html.light .app-bg .mesh {
+  background:
+    radial-gradient(38% 42% at 22% 28%, rgb(95 79 242 / 0.12), transparent 70%),
+    radial-gradient(34% 40% at 78% 18%, rgb(8 145 178 / 0.09), transparent 70%),
+    radial-gradient(40% 44% at 70% 78%, rgb(219 39 119 / 0.06), transparent 70%),
+    radial-gradient(36% 40% at 20% 82%, rgb(5 150 105 / 0.05), transparent 70%);
+}
+
+html.light .app-bg .orb { opacity: 0.35; }
+html.light .app-bg .noise { opacity: 0.035; }
+
+/* Hasta que la página termina de cargar (html.bg-live) el fondo está quieto */
+html:not(.bg-live) .app-bg > *,
+html:not(.bg-live) .hero-bg,
+html:not(.bg-live) .hero::before,
+html:not(.bg-live) .hero::after {
+  animation-play-state: paused;
+}
+
+/* Durante las interacciones principales (scroll, arrastre, cambio de vista)
+   el fondo se congela un instante: todo el presupuesto del frame va a la interacción. */
+html.lenis-scrolling .app-bg > *,
+html.is-sorting .app-bg > *,
+html[data-nav-dir] .app-bg > * {
+  animation-play-state: paused;
+}
+
+@keyframes meshDrift {
+  0%   { transform: translate3d(-3%, -2%, 0) rotate(-4deg) scale(1.02); }
+  50%  { transform: translate3d(2%, 3%, 0) rotate(3deg) scale(1.08); }
+  100% { transform: translate3d(4%, -1%, 0) rotate(7deg) scale(1.04); }
+}
+
+@keyframes orbFloat1 { to { transform: translate3d(18vw, 14vh, 0) scale(1.15); } }
+@keyframes orbFloat2 { to { transform: translate3d(-16vw, 18vh, 0) scale(0.9); } }
+@keyframes orbFloat3 { to { transform: translate3d(-12vw, -16vh, 0) scale(1.2); } }
+
+/* ---------- Hero: cursor glow ---------- */
+/* Un círculo de tamaño fijo que se mueve con transform (sin repintar el hero). */
+.hero-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0.06) 35%, transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  /* La posición la fija JS con transform (sin variables heredadas que
+     invaliden el estilo de todo el hero en cada movimiento). */
+  transition: opacity var(--duration-slow) var(--ease-standard);
+  will-change: transform, opacity;
+}
+
+.hero.is-glowing .hero-cursor { opacity: 1; }
+
+/* ---------- Botón magnético ---------- */
+[data-magnetic] {
+  will-change: transform;
+}
+
+[data-magnetic].is-magnet {
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.55), 0 0 0 4px rgb(255 255 255 / 0.18);
+}
+
+.magnetic-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+/* ---------- Barras de progreso: crecen al montar la vista ---------- */
+.view-entering .progress::after {
+  transform-origin: left center;
+  animation: barGrow 900ms var(--ease-out) both;
+}
+
+.view-entering .range {
+  animation: rangeGrow 900ms var(--ease-out) both;
+}
+
+.view-entering .hero-visual::before {
+  animation: ringGrow 1200ms var(--ease-out) both;
+}
+
+@keyframes barGrow { from { transform: scaleX(0); } }
+@keyframes rangeGrow { from { --value: 0%; } }
+@keyframes ringGrow { from { --ring: 0; } }
+
+/* ---------- View Transitions entre vistas ---------- */
+#view-root { view-transition-name: main-view; }
+#sidebar { view-transition-name: sidebar; }
+#topbar { view-transition-name: topbar; }
+
+html { --vt-dir: 1; }
+html[data-nav-dir="back"] { --vt-dir: -1; }
+
+::view-transition-group(main-view) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(main-view) {
+  animation: vtOut 180ms var(--ease-in-out) both;
+}
+
+::view-transition-new(main-view) {
+  animation: vtIn 360ms var(--ease-out) both;
+}
+
+/* El resto de la página (fondo, menú, barra superior) cambia sin fundido:
+   solo se anima el contenido. Menos capas que mezclar = transición más ligera. */
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(sidebar),
+::view-transition-new(sidebar),
+::view-transition-old(topbar),
+::view-transition-new(topbar) {
+  animation: none;
+}
+
+::view-transition-old(sidebar),
+::view-transition-old(topbar) {
+  display: none;
+}
+
+@keyframes vtOut {
+  to { opacity: 0; transform: translateX(calc(var(--vt-dir) * -24px)); }
+}
+
+@keyframes vtIn {
+  from { opacity: 0; transform: translateX(calc(var(--vt-dir) * 32px)); }
+}
+
+/* ---------- Reveal en espera de GSAP (se carga en paralelo) ---------- */
+.motion-pending [data-reveal] {
+  opacity: 0;
+}
+
+/* ---------- Confeti ---------- */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 900;
+}
+
+/* ---------- Movimiento reducido (sistema o Ajustes) ---------- */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.reduce-motion .app-bg .mesh,
+html.reduce-motion .app-bg .orb,
+html.reduce-motion .hero-bg,
+html.reduce-motion .hero::before,
+html.reduce-motion .hero::after {
+  animation: none !important;
+}
+
+html.reduce-motion .hero-cursor {
+  display: none;
+}
+
+/* El canvas del confeti se oculta SIN perder su tamaño: con display:none mide
+   0×0 y el worker de canvas-confetti falla si había una animación en curso. */
+html.reduce-motion .confetti-canvas {
+  visibility: hidden;
+}
+
+html.reduce-motion ::view-transition-group(*),
+html.reduce-motion ::view-transition-old(*),
+html.reduce-motion ::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-bg .mesh,
+  .app-bg .orb,
+  .hero-bg {
+    animation: none !important;
+  }
+
+  .hero-cursor {
+    display: none;
+  }
+}

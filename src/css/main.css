@@ -1,0 +1,19 @@
+/* ==========================================================================
+ * main.css
+ * --------------------------------------------------------------------------
+ * Propósito: Punto de entrada de estilos. Importa las hojas en orden de
+ * cascada. No escribas reglas aquí: cada una va en su archivo.
+ *
+ *   1. variables   tokens (deben existir antes que todo lo demás)
+ *   2. base        reset + tipografía + foco
+ *   3. layout      estructura de la app y breakpoints
+ *   4. components  piezas reutilizables
+ *   5. animations  keyframes y utilidades (al final para poder sobrescribir)
+ * ========================================================================== */
+
+@import "./fonts.css";
+@import "./variables.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./components.css";
+@import "./animations.css";

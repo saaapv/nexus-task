@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090e" />
+  <meta name="description" content="Nexus Tasks: tareas, hábitos y recordatorios en un solo lugar." />
+  <title>Nexus Tasks</title>
+
+  <!-- Aplica el tema guardado ANTES de pintar para evitar el parpadeo.
+       Lee settings.theme del estado guardado por store.js ('system' | 'dark' | 'light'). -->
+  <script>
+    (function () {
+      var theme;
+      try {
+        var saved = JSON.parse(localStorage.getItem('nexus-tasks:state'));
+        theme = saved && saved.data && saved.data.settings && saved.data.settings.theme;
+        if (!theme) theme = JSON.parse(localStorage.getItem('nexus-tasks:theme')); // formato de la fase 2
+      } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.classList.remove('light', 'dark');
+      document.documentElement.classList.add(theme);
+    })();
+  </script>
+
+  <!-- Import map: permite importar las librerías (date-fns, SortableJS, Chart.js, Lenis, GSAP, SplitType, canvas-confetti) sin Vite (python -m http.server / Live Server).
+       Con Vite se ignora y se usa la versión instalada por npm. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "date-fns": "https://cdn.jsdelivr.net/npm/date-fns@4.4.0/+esm",
+        "date-fns/locale/es": "https://cdn.jsdelivr.net/npm/date-fns@4.4.0/locale/es/+esm",
+        "sortablejs": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/+esm",
+        "chart.js": "https://cdn.jsdelivr.net/npm/chart.js@4.6.3/+esm",
+        "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.30/+esm",
+        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm",
+        "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/ScrollTrigger/+esm",
+        "split-type": "https://cdn.jsdelivr.net/npm/split-type@0.3.4/+esm",
+        "canvas-confetti": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/+esm"
+      }
+    }
+  </script>
+
+  <!-- Favicon SVG inline (sin petición extra) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 46V18l18 28V18'/%3E%3Cpath d='M40 18h10M40 32h10M40 46h10'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Tipografías: Space Grotesk (títulos), Inter (texto), JetBrains Mono (números/código).
+       Alojadas en public/assets/fonts y declaradas en src/css/fonts.css (sin Google Fonts).
+       Se precarga la del texto (la más usada) para evitar un segundo cálculo de layout. -->
+  <link rel="preload" href="/public/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="stylesheet" href="/src/css/main.css" />
+</head>
+<body>
+  <a class="skip-link" href="#view-root">Saltar al contenido</a>
+  <noscript>Nexus Tasks necesita JavaScript para funcionar.</noscript>
+
+  <!-- Fondo decorativo: malla de gradientes animada, orbes difuminados y ruido -->
+  <div class="app-bg" aria-hidden="true">
+    <div class="mesh"></div>
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="noise"></div>
+  </div>
+
+  <div id="app" class="app" aria-busy="true">
+    <!-- Navegación: la pinta ui/render.js → renderSidebar() -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal"></aside>
+    <!-- Capa oscura detrás del menú desplegado (tablet / mobile) -->
+    <div class="nav-scrim" aria-hidden="true"></div>
+
+    <div class="app-main">
+      <!-- Título de la vista y acciones: renderTopbar() -->
+      <header id="topbar" class="topbar"></header>
+
+      <!-- La vista activa (Panel, Tablero, Lista, Hábitos) se monta aquí -->
+      <main id="view-root" class="view-root" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Capas superpuestas -->
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <!-- Mensajes para lectores de pantalla (ui/a11y.js → announce) -->
+  <div id="a11y-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/src/js/app.js"></script>
+
+  <!-- Aviso si la app no llega a arrancar: abierta con doble clic (file://) o, sin
+       Vite, sin acceso al CDN de las librerías. Script clásico: no depende de nada. -->
+  <script>
+    (function () {
+      var shown = false;
+      function show() {
+        if (shown || window.nexus) return;
+        shown = true;
+        var file = location.protocol === 'file:';
+        var box = document.createElement('div');
+        box.className = 'boot-error';
+        box.setAttribute('role', 'alert');
+        box.innerHTML =
+          '<h1>No se pudo iniciar Nexus Tasks</h1>' +
+          (file
+            ? '<p>Abriste <code>index.html</code> con doble clic. Los módulos de JavaScript necesitan un servidor local.</p>'
+            : '<p>No se pudieron cargar las librerías. Sin Vite, se descargan de <code>cdn.jsdelivr.net</code> y ahora no hay conexión con ese servidor.</p>') +
+          '<p>Opciones:</p><ul>' +
+          '<li><code>npm install</code> y <code>npm run dev</code> (todo local).</li>' +
+          '<li><code>npm run build</code> y <code>python -m http.server -d dist</code> (versión compilada, funciona sin internet).</li>' +
+          (file ? '<li><code>python -m http.server</code> en la carpeta del proyecto (necesita internet para las librerías).</li>' : '') +
+          '</ul><p>Más detalles en el README.</p>';
+        document.getElementById('app')?.setAttribute('hidden', '');
+        document.body.appendChild(box);
+      }
+      // Un módulo (o una de sus dependencias) que no carga dispara "error" en su <script>.
+      window.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'SCRIPT') setTimeout(show, 50);
+      }, true);
+      // Red de seguridad: si tras cargar la página la app no arrancó.
+      window.addEventListener('load', function () { setTimeout(show, 3000); });
+    })();
+  </script>
+</body>
+</html>

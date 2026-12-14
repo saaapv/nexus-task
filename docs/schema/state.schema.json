@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus-tasks.local/schema/state.schema.json",
+  "title": "Nexus Tasks · estado guardado",
+  "description": "Lo que la app guarda en localStorage bajo la clave \"nexus-tasks:state\": un sobre versionado con el estado completo. Versión de datos 3. Ver docs/DATA_MODEL.md.",
+  "type": "object",
+  "required": ["version", "savedAt", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 3, "description": "STATE_VERSION de src/js/core/store.js. Si cambia, hay que añadir una migración." },
+    "savedAt": { "$ref": "#/$defs/isoDateTime" },
+    "data": { "$ref": "#/$defs/state" }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "description": "UUID v4 (crypto.randomUUID o equivalente)." },
+    "isoDateTime": { "type": "string", "format": "date-time", "description": "Momento en ISO 8601 UTC, p. ej. 2026-12-12T15:26:00.000Z." },
+    "dayKey": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+      "description": "Día en hora local, YYYY-MM-DD. La app además rechaza días imposibles como 2026-02-30."
+    },
+    "localDateTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$",
+      "description": "Fecha y hora local sin zona, YYYY-MM-DDTHH:mm (valor de <input type=datetime-local>)."
+    },
+
+    "state": {
+      "type": "object",
+      "required": ["tasks", "habits", "notifications", "settings", "meta"],
+      "additionalProperties": false,
+      "properties": {
+        "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } },
+        "habits": { "type": "array", "items": { "$ref": "#/$defs/habit" } },
+        "notifications": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/notification" }, "description": "Historial de avisos, más recientes primero (MAX_NOTIFICATIONS = 20)." },
+        "settings": { "$ref": "#/$defs/settings" },
+        "meta": { "$ref": "#/$defs/meta" }
+      }
+    },
+
+    "task": {
+      "type": "object",
+      "required": [
+        "id", "title", "description", "category", "status", "progress", "priority", "dueDate",
+        "reminderAt", "reminderFired", "reminderFiredAt", "tags", "subtasks", "order",
+        "createdAt", "updatedAt", "startedAt", "completedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S", "description": "Obligatorio; se guarda sin espacios al inicio ni al final." },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "enum": ["trabajo", "personal", "estudio", "salud", "hogar", "finanzas", null], "description": "TASK_CATEGORIES (validators.js); null = sin categoría." },
+        "status": { "enum": ["todo", "in_progress", "done"] },
+        "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "priority": { "enum": ["low", "medium", "high"] },
+        "dueDate": { "oneOf": [{ "$ref": "#/$defs/dayKey" }, { "type": "null" }] },
+        "reminderAt": { "oneOf": [{ "$ref": "#/$defs/localDateTime" }, { "type": "null" }] },
+        "reminderFired": { "type": "boolean", "description": "true cuando ya se avisó. Cambiar reminderAt lo vuelve a false." },
+        "reminderFiredAt": { "oneOf": [{ "$ref": "#/$defs/isoDateTime" }, { "type": "null" }] },
+        "tags": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^(?!#)[^A-ZÁÉÍÓÚÜÑ]+$", "description": "Minúsculas, sin # inicial." }
+        },
+        "subtasks": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/subtask" } },
+        "order": { "type": "number", "description": "Posición (menor = arriba). Solo la cambia reorderTasks." },
+        "createdAt": { "$ref": "#/$defs/isoDateTime" },
+        "updatedAt": { "$ref": "#/$defs/isoDateTime" },
+        "startedAt": { "oneOf": [{ "$ref": "#/$defs/isoDateTime" }, { "type": "null" }] },
+        "completedAt": { "oneOf": [{ "$ref": "#/$defs/isoDateTime" }, { "type": "null" }] }
+      },
+      "allOf": [
+        {
+          "$comment": "Regla: done ⇔ 100 %. Una tarea hecha tiene progreso 100 y fecha de completado.",
+          "if": { "properties": { "status": { "const": "done" } }, "required": ["status"] },
+          "then": { "properties": { "progress": { "const": 100 }, "completedAt": { "$ref": "#/$defs/isoDateTime" } } }
+        },
+        {
+          "$comment": "Regla: por hacer ⇒ 0 % y sin fechas de inicio ni de completado.",
+          "if": { "properties": { "status": { "const": "todo" } }, "required": ["status"] },
+          "then": { "properties": { "progress": { "const": 0 }, "startedAt": { "type": "null" }, "completedAt": { "type": "null" } } }
+        },
+        {
+          "$comment": "Regla: en curso ⇒ menos de 100 %, con fecha de inicio y sin fecha de completado.",
+          "if": { "properties": { "status": { "const": "in_progress" } }, "required": ["status"] },
+          "then": { "properties": { "progress": { "type": "integer", "maximum": 99 }, "startedAt": { "$ref": "#/$defs/isoDateTime" }, "completedAt": { "type": "null" } } }
+        },
+        {
+          "$comment": "Modo A (sin subtareas): en curso ⇔ 1–99 %. Con subtareas se permite 0 % («empezada»).",
+          "if": { "properties": { "status": { "const": "in_progress" }, "subtasks": { "type": "array", "maxItems": 0 } }, "required": ["status", "subtasks"] },
+          "then": { "properties": { "progress": { "type": "integer", "minimum": 1 } } }
+        },
+        {
+          "$comment": "Modo B (con subtareas): hecha ⇒ todas las subtareas marcadas.",
+          "if": { "properties": { "status": { "const": "done" }, "subtasks": { "type": "array", "minItems": 1 } }, "required": ["status", "subtasks"] },
+          "then": { "properties": { "subtasks": { "type": "array", "items": { "type": "object", "properties": { "done": { "const": true } } } } } }
+        },
+        {
+          "$comment": "Modo B: por hacer ⇒ ninguna subtarea marcada.",
+          "if": { "properties": { "status": { "const": "todo" }, "subtasks": { "type": "array", "minItems": 1 } }, "required": ["status", "subtasks"] },
+          "then": { "properties": { "subtasks": { "type": "array", "items": { "type": "object", "properties": { "done": { "const": false } } } } } }
+        },
+        {
+          "$comment": "Un recordatorio avisado guarda cuándo se avisó.",
+          "if": { "properties": { "reminderFired": { "const": true } }, "required": ["reminderFired"] },
+          "then": { "properties": { "reminderFiredAt": { "$ref": "#/$defs/isoDateTime" } } }
+        }
+      ]
+    },
+
+    "subtask": {
+      "type": "object",
+      "required": ["id", "title", "done"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
+        "done": { "type": "boolean" }
+      }
+    },
+
+    "habit": {
+      "type": "object",
+      "required": ["id", "name", "color", "targetPerWeek", "history", "createdAt", "updatedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "\\S" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "targetPerWeek": { "type": "integer", "minimum": 1, "maximum": 7, "description": "Días por semana que se quieren cumplir." },
+        "history": {
+          "type": "object",
+          "description": "Días cumplidos: { \"YYYY-MM-DD\": true }. Nunca días futuros.",
+          "propertyNames": { "$ref": "#/$defs/dayKey" },
+          "additionalProperties": { "const": true }
+        },
+        "createdAt": { "$ref": "#/$defs/isoDateTime" },
+        "updatedAt": { "$ref": "#/$defs/isoDateTime" }
+      }
+    },
+
+    "notification": {
+      "type": "object",
+      "required": ["id", "type", "taskId", "title", "body", "createdAt", "read"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "reminder" },
+        "taskId": { "$ref": "#/$defs/id", "description": "La tarea puede haberse borrado después." },
+        "title": { "type": "string", "minLength": 1 },
+        "body": { "type": "string" },
+        "createdAt": { "$ref": "#/$defs/isoDateTime" },
+        "read": { "type": "boolean" }
+      }
+    },
+
+    "settings": {
+      "type": "object",
+      "required": ["theme", "notifications", "sound", "motion", "sidebarCollapsed", "shortcuts", "weekStartsOn"],
+      "additionalProperties": false,
+      "properties": {
+        "theme": { "enum": ["system", "dark", "light"], "default": "system" },
+        "notifications": { "type": "boolean", "default": false, "description": "Notificaciones nativas del sistema (requieren permiso del navegador)." },
+        "sound": { "type": "boolean", "default": true },
+        "motion": { "enum": ["system", "reduce"], "default": "system" },
+        "sidebarCollapsed": { "type": "boolean", "default": false },
+        "shortcuts": { "type": "boolean", "default": true, "description": "Atajos de una tecla N, T, /, ?, 1–4." },
+        "weekStartsOn": { "enum": [0, 1], "default": 1, "description": "0 = domingo, 1 = lunes." }
+      }
+    },
+
+    "meta": {
+      "type": "object",
+      "required": ["createdAt", "seededAt", "notificationsPrompted"],
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": { "$ref": "#/$defs/isoDateTime" },
+        "seededAt": { "oneOf": [{ "$ref": "#/$defs/isoDateTime" }, { "type": "null" }] },
+        "notificationsPrompted": { "type": "boolean" }
+      }
+    }
+  }
+}
